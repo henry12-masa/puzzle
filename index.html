@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数字パズル</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f5f5f5;
+      text-align: center;
+      margin: 0;
+      padding: 30px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    .info {
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+
+    #board {
+      width: 320px;
+      height: 320px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 6px;
+      background: #333;
+      padding: 6px;
+      border-radius: 12px;
+    }
+
+    .tile {
+      background: white;
+      color: #333;
+      font-size: 32px;
+      font-weight: bold;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.15s;
+    }
+
+    .tile:hover {
+      background: #ffe082;
+      transform: scale(1.03);
+    }
+
+    .empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 24px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #333;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #555;
+    }
+
+    #message {
+      margin-top: 15px;
+      font-size: 20px;
+      font-weight: bold;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>数字パズル</h1>
+  <div class="info">移動回数：<span id="moves">0</span></div>
+
+  <div id="board"></div>
+
+  <button onclick="shuffleBoard()">シャッフル</button>
+
+  <div id="message"></div>
+
+  <script>
+    const board = document.getElementById("board");
+    const movesText = document.getElementById("moves");
+    const message = document.getElementById("message");
+
+    let tiles = [];
+    let moves = 0;
+
+    function init() {
+      tiles = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, null];
+      moves = 0;
+      movesText.textContent = moves;
+      message.textContent = "";
+      render();
+    }
+
+    function render() {
+      board.innerHTML = "";
+
+      tiles.forEach((num, index) => {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+
+        if (num === null) {
+          tile.classList.add("empty");
+        } else {
+          tile.textContent = num;
+          tile.onclick = () => moveTile(index);
+        }
+
+        board.appendChild(tile);
+      });
+    }
+
+    function moveTile(index) {
+      const emptyIndex = tiles.indexOf(null);
+
+      if (canMove(index, emptyIndex)) {
+        [tiles[index], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[index]];
+        moves++;
+        movesText.textContent = moves;
+        render();
+        checkClear();
+      }
+    }
+
+    function canMove(index, emptyIndex) {
+      const row = Math.floor(index / 4);
+      const col = index % 4;
+      const emptyRow = Math.floor(emptyIndex / 4);
+      const emptyCol = emptyIndex % 4;
+
+      return (
+        (row === emptyRow && Math.abs(col - emptyCol) === 1) ||
+        (col === emptyCol && Math.abs(row - emptyRow) === 1)
+      );
+    }
+
+    function shuffleBoard() {
+      message.textContent = "";
+      moves = 0;
+      movesText.textContent = moves;
+
+      for (let i = 0; i < 300; i++) {
+        const emptyIndex = tiles.indexOf(null);
+        const movable = [];
+
+        tiles.forEach((_, index) => {
+          if (canMove(index, emptyIndex)) {
+            movable.push(index);
+          }
+        });
+
+        const randomIndex = movable[Math.floor(Math.random() * movable.length)];
+        [tiles[randomIndex], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[randomIndex]];
+      }
+
+      render();
+    }
+
+    function checkClear() {
+      const clear = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, null];
+
+      if (tiles.every((value, index) => value === clear[index])) {
+        message.textContent = "クリア！おめでとうございます！";
+      }
+    }
+
+    init();
+  </script>
+
+</body>
+</html>
